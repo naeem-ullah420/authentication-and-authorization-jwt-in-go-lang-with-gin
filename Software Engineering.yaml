@@ -1,0 +1,39 @@
+Software Engineering:
+    - https://www.sanfoundry.com/software-engineering-questions-answers/:
+        - Cleanroom philosophy was proposed: Linger, Mills, Dyer
+        - father of Software Engineering:
+            - Watts S. Humphrey created the Software Process Program at Carnegie Mellon University’s Institute (SEI) in the 1980s, and served as its director from 1986 through the early 1990s. This program was designed to help participants understand and manage the software developement process.
+        - The Software Development Life Cycle (SDLC) is a method for designing, developing, and testing high-quality software:
+        - Who proposed the spiral model:
+            - The spiral model by Boehm, is a software process model that combines prototyping’s iterative characteristic with the linear sequential model’s regulated and systematic elements. It implements the capability of quick production of new software versions.
+        - Software Code of Ethics and Professional Practice:
+            - PUBLIC, CLIENT AND EMPLOYER, PRODUCT, JUDGMENT, MANAGEMENT, PROFESSION, COLLEAGUES, SELF
+        - CASE tools can be divided into Central Repository, Integrated Case Tools, Upper Case Tools, and Lower Case Tools based on their use at a particular SDLC stage.
+        - Who proposed Function Points:
+            - Since Albrecht presented functional points in 1979, hundreds of books and articles have been produced on the subject.
+        - spiral:
+            - relying on risk assessment/analysis gives more freedom than is necessary, overcoming the requirements of less experienced developers.
+        - Adaptive Software Development(ASD):
+            - speculation, collaboration, learning
+        - COCOMO:
+            - Constructive Cost Estimation Model - The Cocomo (Constructive Cost Model) regression model is based on the number of lines of code. It is a procedural cost estimate model that is frequently used as a method of accurately estimating size, effort, cost, duration, and quality for a project completion.
+        - System software is a sort of computer program that manages the hardware and applications on a computer. They are of three types - This is the operating system. This is a language processor. Software that is useful.
+Operating System:
+    - https://www.sanfoundry.com/operating-system-questions-answers/:
+        - VxWorks, QNX & RTLinux are real-time operating systems. Palm OS is a mobile operating system. Palm OS is developed for Personal Digital Assistants (PDAs).
+        - OS X has a hybrid kernel. Hybrid kernel is a combination of two different kernels. OS X is developed by Apple and originally it is known as Mac OS X.
+Data Structure:
+    - https://www.sanfoundry.com/1000-data-structure-questions-answers/:
+      - https://www.sanfoundry.com/data-structure-questions-answers-stack-operations/:
+        - prefix, infix, and postfix: () -> ^ -> * -> / -> + -> - (precedence)
+        - Postfix (Reverse Polish): Scan left → right; push operands, on operator pop two (a, b), compute a op b, push result.
+        - Prefix (Polish): Scan right → left; push operands, on operator pop two (a, b), compute a op b, push result.
+        - conversion:
+          - Infix → Postfix: Scan left to right, operands go to output, operators go to stack (respect precedence), pop when needed.
+          - Infix → Prefix: Reverse infix, swap brackets, convert to postfix, then reverse result.
+          - Postfix → Infix: Scan left to right, pop two (a, b), push (a op b), convert to infix.
+          - Prefix → Infix: Reverse prefix, pop two (a, b), push (a op b), convert to infix, then reverse result.
+Data Structure Algorithms:
+    - https://www.sanfoundry.com/1000-data-structures-algorithms-ii-questions-answers/:
+Database Management System:
+    - https://www.sanfoundry.com/1000-database-management-system-questions-answers/:

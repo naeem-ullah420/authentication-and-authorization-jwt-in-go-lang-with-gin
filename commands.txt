@@ -1,0 +1,29 @@
+go env -w GOPROXY=direct
+go env -w GOSUMDB=off
+go env | grep -E "GOPROXY|GOSUMDB"
+go list -m github.com/gin-gonic/gin
+
+
+go mod init jwt-auth
+go get -u github.com/gin-gonic/gin
+go install github.com/air-verse/air@latest
+air init
+go get golang.org/x/crypto/bcrypt
+
+
+
+# if need custom migrations
+brew install golang-migrate | goose
+
+
+go env GOPATH
+ls $HOME/go/bin | grep air
+echo 'export PATH=$PATH:$HOME/go/bin' >> ~/.zshrc
+source ~/.zshrc
+
+
+# inscase of issue
+go get github.com/quic-go/quic-go@v0.53.0 # for code fix
+Gin depends on HTTP/3 support indirectly
+quic-go is very sensitive to Go + x/net versions
+You earlier had Go version constraint issues (go >= 1.24 vs 1.23.x)
