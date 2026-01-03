@@ -6,7 +6,7 @@ import (
 )
 
 func RunMigrations() {
-	err := DB.AutoMigrate(&models.User{})
+	err := DB.AutoMigrate(&models.User{}, &models.Token{})
 	if err != nil {
 		log.Fatal("Error running migrations", err)
 	}

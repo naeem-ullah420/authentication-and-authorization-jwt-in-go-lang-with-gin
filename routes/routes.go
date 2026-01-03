@@ -2,6 +2,8 @@ package routes
 
 import (
 	"jwt-auth/controllers"
+	"jwt-auth/middlewares"
+	"jwt-auth/requests"
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,8 +14,8 @@ func InitRoutes(router *gin.Engine) {
 	authRoutes := api.Group("/auth")
 	authController := new(controllers.AuthController)
 	{
-		authRoutes.POST("/login", authController.Login)
-		authRoutes.POST("/register", authController.Register)
+		authRoutes.POST("/login", middlewares.ValidateRequest[requests.LoginRequest](), middlewares.CheckCredentialsMiddleware(), authController.Login)
+		authRoutes.POST("/register", middlewares.ValidateRequest[requests.RegistrationRequest](), authController.Register)
 		authRoutes.POST("/refresh", authController.Refresh)
 		authRoutes.POST("/logout", authController.Logout)
 		authRoutes.POST("/forgot-password", authController.ForgotPassword)

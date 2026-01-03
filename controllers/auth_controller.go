@@ -1,68 +1,62 @@
 package controllers
 
 import (
+	"jwt-auth/helpers"
 	"jwt-auth/models"
 	"jwt-auth/repository"
 	"jwt-auth/requests"
+	"jwt-auth/service"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthController struct {
-	userRepository *repository.UserRepository
+	userRepository  *repository.UserRepository
+	tokenRepository *repository.TokenRepository
+	jwtService      *service.JwtService
 }
 
 func (controller *AuthController) Register(c *gin.Context) {
-	var request requests.RegistrationRequest
+	request := c.MustGet("validatedRequest").(requests.RegistrationRequest)
 
-	if err := c.ShouldBindJSON(&request); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
+	hashedPassword, _ := helpers.GenerateHashedPassword(request.Password)
 
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(request.Password), bcrypt.DefaultCost)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	user := models.User{
+	controller.userRepository.Store(&models.User{
 		Name:     request.Name,
 		Email:    request.Email,
-		Password: string(hashedPassword),
-	}
-
-	if err := controller.userRepository.Store(&user); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
+		Password: hashedPassword,
+	})
 
 	c.JSON(http.StatusOK, gin.H{"message": "User registered successfully"})
 
 }
 
 func (controller *AuthController) Login(c *gin.Context) {
-	var request requests.LoginRequest
+	user := c.MustGet("user").(*models.User)
 
-	if err := c.ShouldBindJSON(&request); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+	accessTokenString, _ := controller.jwtService.GenerateAccessToken(user.ID)
+	refreshTokenString, _ := controller.jwtService.GenerateRefreshToken(user.ID)
+
+	token := models.Token{
+		RefreshToken: refreshTokenString,
+		UserID:       user.ID,
 	}
 
-	user, err := controller.userRepository.FindByEmail(request.Email)
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
-		return
-	}
+	_ = controller.tokenRepository.Store(&token)
 
-	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(request.Password)); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"message": "User logged in successfully"})
+	c.JSON(http.StatusOK, gin.H{
+		"message": "User logged in successfully",
+		"data": gin.H{
+			"user": gin.H{
+				"id":    user.ID,
+				"name":  user.Name,
+				"email": user.Email,
+			},
+			"access_token":  accessTokenString,
+			"refresh_token": refreshTokenString,
+		},
+	})
 
 }
 

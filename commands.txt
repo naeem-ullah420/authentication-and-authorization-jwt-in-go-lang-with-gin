@@ -9,7 +9,7 @@ go get -u github.com/gin-gonic/gin
 go install github.com/air-verse/air@latest
 air init
 go get golang.org/x/crypto/bcrypt
-
+go get github.com/golang-jwt/jwt/v5
 
 
 # if need custom migrations
