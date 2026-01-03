@@ -52,6 +52,15 @@ func CheckTokenMiddleware() gin.HandlerFunc {
 			return
 		}
 
+		// check if the token is blacklisted
+		redisService := service.RedisService{}
+		isBlacklisted, _ := redisService.IsBlacklisted(tokenString)
+		if isBlacklisted {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
+			c.Abort()
+			return
+		}
+
 		c.Set("auth_user_id", userId)
 		c.Set("auth_token_version", tokenVersion)
 		c.Set("auth_user", user)

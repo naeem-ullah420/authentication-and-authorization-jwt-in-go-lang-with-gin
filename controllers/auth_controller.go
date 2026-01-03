@@ -7,6 +7,8 @@ import (
 	"jwt-auth/requests"
 	"jwt-auth/service"
 	"net/http"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -15,6 +17,7 @@ type AuthController struct {
 	userRepository  *repository.UserRepository
 	tokenRepository *repository.TokenRepository
 	jwtService      *service.JwtService
+	redisService    *service.RedisService
 }
 
 func (controller *AuthController) Register(c *gin.Context) {
@@ -80,11 +83,29 @@ func (controller *AuthController) GetUserData(c *gin.Context) {
 }
 
 func (controller *AuthController) Logout(c *gin.Context) {
+	accessTokenString := c.GetHeader("Authorization")
+	accessTokenString = strings.TrimPrefix(accessTokenString, "Bearer ")
 
+	// add the token in redis and blacklist it
+	controller.redisService.AddToBlacklist(accessTokenString, time.Minute*15)
+
+	c.JSON(http.StatusOK, gin.H{"message": "User logged out successfully"})
 }
 
 func (controller *AuthController) ForgotPassword(c *gin.Context) {
+	request := c.MustGet("validatedRequest").(requests.ForgotPasswordRequest)
 
+	user, _ := controller.userRepository.FindByEmail(request.Email)
+
+	if user == nil {
+		c.JSON(http.StatusNotFound, gin.H{"message": "Reset password email sent successfully"})
+		return
+	}
+
+	// generate a random token
+
+	// send reset password email
+	c.JSON(http.StatusOK, gin.H{"message": "Reset password email sent successfully"})
 }
 
 func (controller *AuthController) ResetPassword(c *gin.Context) {

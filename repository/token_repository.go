@@ -19,3 +19,7 @@ func (repo *TokenRepository) FindByRefreshToken(refreshToken string) (*models.To
 	}
 	return &token, nil
 }
+
+func (repo *TokenRepository) Delete(token *models.Token) error {
+	return config.DB.Delete(token).Error
+}
