@@ -35,12 +35,13 @@ func (controller *AuthController) Register(c *gin.Context) {
 func (controller *AuthController) Login(c *gin.Context) {
 	user := c.MustGet("user").(*models.User)
 
-	accessTokenString, _ := controller.jwtService.GenerateAccessToken(user.ID)
+	accessTokenString, _ := controller.jwtService.GenerateAccessToken(user.ID, user.TokenVersion)
 	refreshTokenString, _ := controller.jwtService.GenerateRefreshToken(user.ID)
 
 	token := models.Token{
 		RefreshToken: refreshTokenString,
 		UserID:       user.ID,
+		Version:      user.TokenVersion,
 	}
 
 	_ = controller.tokenRepository.Store(&token)
@@ -62,6 +63,20 @@ func (controller *AuthController) Login(c *gin.Context) {
 
 func (controller *AuthController) Refresh(c *gin.Context) {
 
+}
+
+func (controller *AuthController) GetUserData(c *gin.Context) {
+	user := c.MustGet("auth_user").(*models.User)
+	c.JSON(http.StatusOK, gin.H{
+		"message": "User data fetched successfully",
+		"data": gin.H{
+			"user": gin.H{
+				"id":    user.ID,
+				"name":  user.Name,
+				"email": user.Email,
+			},
+		},
+	})
 }
 
 func (controller *AuthController) Logout(c *gin.Context) {

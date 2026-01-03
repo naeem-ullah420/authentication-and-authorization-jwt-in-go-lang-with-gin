@@ -10,7 +10,9 @@ go install github.com/air-verse/air@latest
 air init
 go get golang.org/x/crypto/bcrypt
 go get github.com/golang-jwt/jwt/v5
+github.com/redis/go-redis/v9
 
+lsof -t -i:8083 | xargs kill -9
 
 # if need custom migrations
 brew install golang-migrate | goose

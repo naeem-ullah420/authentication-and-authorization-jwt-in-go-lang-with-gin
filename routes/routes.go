@@ -15,10 +15,11 @@ func InitRoutes(router *gin.Engine) {
 	authController := new(controllers.AuthController)
 	{
 		authRoutes.POST("/login", middlewares.ValidateRequest[requests.LoginRequest](), middlewares.CheckCredentialsMiddleware(), authController.Login)
-		authRoutes.POST("/register", middlewares.ValidateRequest[requests.RegistrationRequest](), authController.Register)
+		authRoutes.POST("/register", middlewares.ValidateRequest[requests.RegistrationRequest](), middlewares.CheckAlreadyExistEmailMiddleware(), authController.Register)
 		authRoutes.POST("/refresh", authController.Refresh)
 		authRoutes.POST("/logout", authController.Logout)
 		authRoutes.POST("/forgot-password", authController.ForgotPassword)
 		authRoutes.POST("/reset-password", authController.ResetPassword)
+		authRoutes.GET("/get-user-data", middlewares.CheckTokenMiddleware(), authController.GetUserData)
 	}
 }

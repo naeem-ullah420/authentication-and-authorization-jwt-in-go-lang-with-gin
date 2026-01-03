@@ -6,7 +6,8 @@ import (
 
 type User struct {
 	gorm.Model
-	Name     string `json:"name"`
-	Email    string `json:"email" gorm:"uniqueIndex"`
-	Password string `json:"-"`
+	Name         string `json:"name"`
+	Email        string `json:"email" gorm:"uniqueIndex"`
+	Password     string `json:"-"`
+	TokenVersion uint   `json:"token_version"`
 }

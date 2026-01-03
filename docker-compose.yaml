@@ -29,3 +29,11 @@ services:
     ports:
       - "1025:1025"   # SMTP
       - "8025:8025"   # Web UI
+
+  redis:
+    image: redis:7
+    container_name: jwt_redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"] # optional: persistence
+    restart: unless-stopped

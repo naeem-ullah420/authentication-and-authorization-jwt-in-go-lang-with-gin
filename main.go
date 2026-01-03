@@ -11,8 +11,9 @@ func main() {
 	router := gin.Default()
 
 	config.ConnectDB()
+	config.ConnectRedis()
 	config.RunMigrations()
 	routes.InitRoutes(router)
 
-	router.Run(":8081")
+	router.Run(":8083")
 }
