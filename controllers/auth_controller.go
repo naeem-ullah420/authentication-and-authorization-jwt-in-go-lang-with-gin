@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"jwt-auth/config"
 	"jwt-auth/helpers"
 	"jwt-auth/models"
 	"jwt-auth/repository"
@@ -103,21 +104,19 @@ func (controller *AuthController) ForgotPassword(c *gin.Context) {
 	}
 
 	// generate a random token
-	token, err := helpers.GenerateRandomToken(32)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
-		return
-	}
+	token, _ := helpers.GenerateRandomToken(32)
 
 	// store token in redis
-	err = controller.redisService.StoreResetToken(user.Email, token, 15*time.Minute)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to store token"})
-		return
-	}
+	controller.redisService.StoreResetToken(user.Email, token, 15*time.Minute)
 
 	// send reset password email
-	helpers.SendResetPasswordEmail(user.Email, token)
+	err := config.SendMail(user.Email, "Reset Password", "reset_password.html", gin.H{
+		"Token": token,
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to send email"})
+		return
+	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Reset password email sent successfully"})
 }
@@ -142,7 +141,7 @@ func (controller *AuthController) ResetPassword(c *gin.Context) {
 	hashedPassword, _ := helpers.GenerateHashedPassword(request.Password)
 
 	user.Password = hashedPassword
-	_ = controller.userRepository.Update(user)
+	controller.userRepository.Update(user)
 
 	// Invalidate token
 	controller.redisService.DeleteResetToken(token)
