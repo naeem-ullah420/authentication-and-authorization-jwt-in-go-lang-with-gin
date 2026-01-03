@@ -98,16 +98,54 @@ func (controller *AuthController) ForgotPassword(c *gin.Context) {
 	user, _ := controller.userRepository.FindByEmail(request.Email)
 
 	if user == nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "Reset password email sent successfully"})
+		c.JSON(http.StatusOK, gin.H{"message": "Reset password email sent successfully"})
 		return
 	}
 
 	// generate a random token
+	token, err := helpers.GenerateRandomToken(32)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
+		return
+	}
+
+	// store token in redis
+	err = controller.redisService.StoreResetToken(user.Email, token, 15*time.Minute)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to store token"})
+		return
+	}
 
 	// send reset password email
+	helpers.SendResetPasswordEmail(user.Email, token)
+
 	c.JSON(http.StatusOK, gin.H{"message": "Reset password email sent successfully"})
 }
 
 func (controller *AuthController) ResetPassword(c *gin.Context) {
+	request := c.MustGet("validatedRequest").(requests.ResetPasswordRequest)
+	token := c.Query("token")
 
+	if token == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Token is required"})
+		return
+	}
+
+	email, _ := controller.redisService.GetEmailByResetToken(token)
+	if email == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid or expired token"})
+		return
+	}
+
+	user, _ := controller.userRepository.FindByEmail(email)
+
+	hashedPassword, _ := helpers.GenerateHashedPassword(request.Password)
+
+	user.Password = hashedPassword
+	_ = controller.userRepository.Update(user)
+
+	// Invalidate token
+	controller.redisService.DeleteResetToken(token)
+
+	c.JSON(http.StatusOK, gin.H{"message": "Password reset successfully"})
 }

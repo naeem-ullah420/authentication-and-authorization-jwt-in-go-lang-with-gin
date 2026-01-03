@@ -21,7 +21,7 @@ type ForgotPasswordRequest struct {
 
 type ResetPasswordRequest struct {
 	Password        string `json:"password" binding:"required,min=6,max=100"`
-	ConfirmPassword string `json:"confirm_password" binding:"required,min=6,max=100"`
+	ConfirmPassword string `json:"confirm_password" binding:"required,min=6,max=100,eqfield=Password"`
 }
 
 type LogoutRequest struct {

@@ -18,8 +18,8 @@ func InitRoutes(router *gin.Engine) {
 		authRoutes.POST("/register", middlewares.ValidateRequest[requests.RegistrationRequest](), middlewares.CheckAlreadyExistEmailMiddleware(), authController.Register)
 		authRoutes.POST("/refresh", authController.Refresh)
 		authRoutes.POST("/logout", middlewares.CheckTokenMiddleware(), authController.Logout)
-		authRoutes.POST("/forgot-password", authController.ForgotPassword, middlewares.ValidateRequest[requests.ForgotPasswordRequest]())
-		authRoutes.POST("/reset-password", authController.ResetPassword, middlewares.ValidateRequest[requests.ResetPasswordRequest]())
+		authRoutes.POST("/forgot-password", middlewares.ValidateRequest[requests.ForgotPasswordRequest](), authController.ForgotPassword)
+		authRoutes.POST("/reset-password", middlewares.ValidateRequest[requests.ResetPasswordRequest](), authController.ResetPassword)
 		authRoutes.GET("/get-user-data", middlewares.CheckTokenMiddleware(), authController.GetUserData)
 	}
 }

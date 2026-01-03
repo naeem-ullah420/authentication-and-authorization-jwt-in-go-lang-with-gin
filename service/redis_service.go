@@ -19,3 +19,15 @@ func (service *RedisService) IsBlacklisted(token string) (bool, error) {
 	}
 	return true, nil // Token found (blacklisted)
 }
+
+func (service *RedisService) StoreResetToken(email string, token string, expiration time.Duration) error {
+	return config.RedisClient.Set(config.Ctx, "reset_token:"+token, email, expiration).Err()
+}
+
+func (service *RedisService) GetEmailByResetToken(token string) (string, error) {
+	return config.RedisClient.Get(config.Ctx, "reset_token:"+token).Result()
+}
+
+func (service *RedisService) DeleteResetToken(token string) error {
+	return config.RedisClient.Del(config.Ctx, "reset_token:"+token).Err()
+}
