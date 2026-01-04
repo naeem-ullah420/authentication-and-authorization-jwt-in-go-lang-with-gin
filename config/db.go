@@ -11,13 +11,13 @@ import (
 var DB *gorm.DB
 
 func ConnectDB() {
-	host := "localhost"
-	port := "5432"
-	dbUser := "postgres"
-	dbPassword := "postgres"
-	dbName := "jwt_db"
-
-	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable", host, port, dbUser, dbPassword, dbName)
+	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
+		AppConfig.DBHost,
+		AppConfig.DBPort,
+		AppConfig.DBUser,
+		AppConfig.DBPassword,
+		AppConfig.DBName,
+	)
 
 	var err error
 	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})

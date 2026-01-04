@@ -2,6 +2,8 @@ package service
 
 import (
 	"fmt"
+	"jwt-auth/config"
+	"jwt-auth/constants"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -14,10 +16,10 @@ func (service *JwtService) GenerateAccessToken(userId uint, version uint) (strin
 	accessTokenClaims := jwt.MapClaims{
 		"user_id": userId,
 		"version": version,
-		"exp":     time.Now().Add(time.Minute * 15).Unix(), // Access token expires in 15 min
+		"exp":     time.Now().Add(constants.AccessTokenExpiration).Unix(),
 	}
 	accessToken := jwt.NewWithClaims(jwt.SigningMethodHS256, accessTokenClaims)
-	accessTokenString, err := accessToken.SignedString([]byte("secret"))
+	accessTokenString, err := accessToken.SignedString([]byte(config.AppConfig.JWTSecret))
 	if err != nil {
 		return "", err
 	}
@@ -27,10 +29,10 @@ func (service *JwtService) GenerateAccessToken(userId uint, version uint) (strin
 func (service *JwtService) GenerateRefreshToken(userId uint) (string, error) {
 	refreshTokenClaims := jwt.MapClaims{
 		"user_id": userId,
-		"exp":     time.Now().Add(time.Hour * 24 * 7).Unix(), // Refresh token expires in 7 days
+		"exp":     time.Now().Add(constants.RefreshTokenExpiration).Unix(),
 	}
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshTokenClaims)
-	refreshTokenString, err := refreshToken.SignedString([]byte("secret"))
+	refreshTokenString, err := refreshToken.SignedString([]byte(config.AppConfig.JWTSecret))
 	if err != nil {
 		return "", err
 	}
@@ -42,7 +44,7 @@ func (service *JwtService) ValidateToken(tokenString string) (*jwt.Token, error)
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
-		return []byte("secret"), nil
+		return []byte(config.AppConfig.JWTSecret), nil
 	})
 	if err != nil {
 		return nil, err

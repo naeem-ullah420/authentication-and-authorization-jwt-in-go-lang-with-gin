@@ -8,17 +8,7 @@ import (
 	"path/filepath"
 )
 
-type MailConfig struct {
-	From     string
-	SmtpHost string
-	SmtpPort string
-}
-
-var MailSettings = MailConfig{
-	From:     "admin@example.com",
-	SmtpHost: "localhost",
-	SmtpPort: "1025",
-}
+// Removed MailSettings struct as we use AppConfig now
 
 func SendMail[T any](to string, subject string, templateName string, data T) error {
 	// Parse the template
@@ -37,7 +27,7 @@ func SendMail[T any](to string, subject string, templateName string, data T) err
 
 	// Prepare email message
 	headers := make(map[string]string)
-	headers["From"] = MailSettings.From
+	headers["From"] = AppConfig.MailFrom
 	headers["To"] = to
 	headers["Subject"] = subject
 	headers["MIME-Version"] = "1.0"
@@ -53,8 +43,8 @@ func SendMail[T any](to string, subject string, templateName string, data T) err
 	auth := (smtp.Auth)(nil) // No auth for MailHog
 	// If you had auth, it would be: smtp.PlainAuth("", user, password, host)
 
-	addr := fmt.Sprintf("%s:%s", MailSettings.SmtpHost, MailSettings.SmtpPort)
-	if err := smtp.SendMail(addr, auth, MailSettings.From, []string{to}, []byte(message)); err != nil {
+	addr := fmt.Sprintf("%s:%s", AppConfig.MailSmtpHost, AppConfig.MailSmtpPort)
+	if err := smtp.SendMail(addr, auth, AppConfig.MailFrom, []string{to}, []byte(message)); err != nil {
 		return fmt.Errorf("failed to send email: %w", err)
 	}
 

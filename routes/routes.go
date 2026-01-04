@@ -16,7 +16,7 @@ func InitRoutes(router *gin.Engine) {
 	{
 		authRoutes.POST("/login", middlewares.ValidateRequest[requests.LoginRequest](), middlewares.CheckCredentialsMiddleware(), authController.Login)
 		authRoutes.POST("/register", middlewares.ValidateRequest[requests.RegistrationRequest](), middlewares.CheckAlreadyExistEmailMiddleware(), authController.Register)
-		authRoutes.POST("/refresh", authController.Refresh)
+		authRoutes.POST("/refresh", middlewares.CheckRefreshTokenMiddleware(), authController.Refresh)
 		authRoutes.POST("/logout", middlewares.CheckTokenMiddleware(), authController.Logout)
 		authRoutes.POST("/forgot-password", middlewares.ValidateRequest[requests.ForgotPasswordRequest](), authController.ForgotPassword)
 		authRoutes.POST("/reset-password", middlewares.ValidateRequest[requests.ResetPasswordRequest](), authController.ResetPassword)

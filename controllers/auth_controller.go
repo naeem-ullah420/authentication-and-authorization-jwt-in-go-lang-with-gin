@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"jwt-auth/config"
+	"jwt-auth/constants"
 	"jwt-auth/helpers"
 	"jwt-auth/models"
 	"jwt-auth/repository"
@@ -9,7 +10,6 @@ import (
 	"jwt-auth/service"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -66,13 +66,43 @@ func (controller *AuthController) Login(c *gin.Context) {
 }
 
 func (controller *AuthController) Refresh(c *gin.Context) {
+	user := c.MustGet("auth_user").(*models.User)
+	refreshToken := c.MustGet("refresh_token").(string)
 
+	// Check if the token exists in the database
+	storedToken, err := controller.tokenRepository.FindByRefreshToken(refreshToken)
+	if err != nil || storedToken == nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Token not found or revoked"})
+		return
+	}
+
+	// Generate new tokens
+	newAccessToken, _ := controller.jwtService.GenerateAccessToken(user.ID, user.TokenVersion)
+	newRefreshToken, _ := controller.jwtService.GenerateRefreshToken(user.ID)
+
+	// Rotate refresh token: delete old, store new
+	controller.tokenRepository.Delete(storedToken)
+
+	newToken := models.Token{
+		RefreshToken: newRefreshToken,
+		UserID:       user.ID,
+		Version:      user.TokenVersion,
+	}
+	controller.tokenRepository.Store(&newToken)
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "access token and refresh token generated successfully",
+		"data": gin.H{
+			"access_token":  newAccessToken,
+			"refresh_token": newRefreshToken,
+		},
+	})
 }
 
 func (controller *AuthController) GetUserData(c *gin.Context) {
 	user := c.MustGet("auth_user").(*models.User)
 	c.JSON(http.StatusOK, gin.H{
-		"message": "User data fetched successfully",
+		"message": "user data fetched successfully",
 		"data": gin.H{
 			"user": gin.H{
 				"id":    user.ID,
@@ -88,7 +118,7 @@ func (controller *AuthController) Logout(c *gin.Context) {
 	accessTokenString = strings.TrimPrefix(accessTokenString, "Bearer ")
 
 	// add the token in redis and blacklist it
-	controller.redisService.AddToBlacklist(accessTokenString, time.Minute*15)
+	controller.redisService.AddToBlacklist(accessTokenString, constants.AccessTokenExpiration)
 
 	c.JSON(http.StatusOK, gin.H{"message": "User logged out successfully"})
 }
@@ -107,7 +137,7 @@ func (controller *AuthController) ForgotPassword(c *gin.Context) {
 	token, _ := helpers.GenerateRandomToken(32)
 
 	// store token in redis
-	controller.redisService.StoreResetToken(user.Email, token, 15*time.Minute)
+	controller.redisService.StoreResetToken(user.Email, token, constants.ResetTokenExpiration)
 
 	// send reset password email
 	err := config.SendMail(user.Email, "Reset Password", "reset_password.html", gin.H{
@@ -141,6 +171,7 @@ func (controller *AuthController) ResetPassword(c *gin.Context) {
 	hashedPassword, _ := helpers.GenerateHashedPassword(request.Password)
 
 	user.Password = hashedPassword
+	user.TokenVersion += 1
 	controller.userRepository.Update(user)
 
 	// Invalidate token

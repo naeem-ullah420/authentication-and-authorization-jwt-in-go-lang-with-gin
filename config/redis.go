@@ -12,7 +12,7 @@ var Ctx = context.Background()
 
 func ConnectRedis() {
 	RedisClient = redis.NewClient(&redis.Options{
-		Addr:     "localhost:6379",
+		Addr:     fmt.Sprintf("%s:%s", AppConfig.RedisHost, AppConfig.RedisPort),
 		Password: "", // no password set
 		DB:       0,  // use default DB
 	})

@@ -28,7 +28,7 @@ func CheckTokenMiddleware() gin.HandlerFunc {
 		jwtService := service.JwtService{}
 		token, err := jwtService.ValidateToken(tokenString)
 		fmt.Println(token)
-		if err != nil {
+		if err != nil || !token.Valid {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
 			c.Abort()
 			return

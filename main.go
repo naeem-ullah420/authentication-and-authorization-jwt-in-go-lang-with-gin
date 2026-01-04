@@ -10,10 +10,11 @@ import (
 func main() {
 	router := gin.Default()
 
+	config.LoadConfig()
 	config.ConnectDB()
 	config.ConnectRedis()
 	config.RunMigrations()
 	routes.InitRoutes(router)
 
-	router.Run(":8083")
+	router.Run(":" + config.AppConfig.ServerPort)
 }

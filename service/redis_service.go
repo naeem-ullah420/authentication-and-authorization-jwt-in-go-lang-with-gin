@@ -2,6 +2,7 @@ package service
 
 import (
 	"jwt-auth/config"
+	"jwt-auth/constants"
 	"time"
 )
 
@@ -21,7 +22,7 @@ func (service *RedisService) IsBlacklisted(token string) (bool, error) {
 }
 
 func (service *RedisService) StoreResetToken(email string, token string, expiration time.Duration) error {
-	return config.RedisClient.Set(config.Ctx, "reset_token:"+token, email, expiration).Err()
+	return config.RedisClient.Set(config.Ctx, "reset_token:"+token, email, constants.ResetTokenExpiration).Err()
 }
 
 func (service *RedisService) GetEmailByResetToken(token string) (string, error) {
